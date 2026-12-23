@@ -1,0 +1,23 @@
+{
+  "name": "Al James Ruiz Capiral",
+  "title": "",
+  "company": "",
+  "bio": "Mataas tumalon, malalim bumaon",
+  "avatar": "images/aljames-my06qrlu.webp",
+  "photoZoom": 1,
+  "photoX": 0,
+  "photoY": 0,
+  "logo": "",
+  "accent": "",
+  "font": "modern",
+  "btnStyle": "solid",
+  "tilt": false,
+  "theme": "dark",
+  "site": "https://tap-mofos.tapbros.workers.dev",
+  "links": [
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/aljames.capiral#"
+    }
+  ]
+}
