@@ -223,6 +223,7 @@ main{width:100%;max-width:460px;padding:0 20px 48px;text-align:center}
 main.nophoto{padding-top:56px}
 .hero{margin:0 -20px;aspect-ratio:5/6;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
+.gif{display:block;width:100%;height:auto;margin:20px 0 0;border-radius:14px}
 .logo{display:block;height:38px;max-width:150px;object-fit:contain;margin:0 auto 10px}
 .info{position:relative;margin-top:-90px;margin-bottom:28px}
 main.nophoto .info{margin-top:0}
@@ -262,7 +263,7 @@ p{opacity:.85;margin:0;text-shadow:0 1px 14px ${t.bg}}
 </style></head><body><main class="${p.avatar ? '' : 'nophoto'}">
 ${hero}
 <div class="info">${logo}<h1>${esc(p.name)}</h1>${role}<p>${esc(p.bio)}</p></div>
-${save}${links}
+${save}${links}${p.gif ? `<img class="gif" src="${esc(imgUrl(p.gif))}" alt="">` : ''}
 </main><button class="share" type="button" aria-label="Share">${svg('share')}</button><div class="toast" id="toast"></div>${payHtml}${saveJs}${uxJs}${goJs}</body></html>`;
   }
 

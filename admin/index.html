@@ -150,7 +150,7 @@ input[type=color]{width:64px;height:40px;padding:2px}
 
         <label for="photo">Profile photo</label>
         <input id="photo" type="file" accept="image/*">
-        <small>Shown at the top of your page and fades out before the first button. Leave empty to keep the current photo.</small>
+        <small>Shown at the top of your page and fades out before the first button. Animated GIFs work (up to 5 MB). Leave empty to keep the current photo.</small>
         <div id="adj" hidden>
           <label>Photo position &amp; zoom</label>
           <div id="frame"><img id="adjimg" alt=""><div id="box"></div></div>
@@ -159,9 +159,14 @@ input[type=color]{width:64px;height:40px;padding:2px}
           <button id="resetpos" type="button">Reset position</button>
         </div>
 
+        <label for="gif">GIF below the links (optional)</label>
+        <input id="gif" type="file" accept="image/gif">
+        <small>Shown under your last link. Up to 5 MB.</small>
+        <button id="gifremove" type="button" hidden>Remove GIF</button>
+
         <label for="logo">Company logo (optional)</label>
         <input id="logo" type="file" accept="image/*">
-        <small>Shown small above the name. A transparent PNG works best.</small>
+        <small>Shown small above the name. A transparent PNG works best. GIFs stay animated.</small>
 
         <label>Links</label>
         <div id="links"></div>
@@ -306,8 +311,9 @@ function getLinks(save) {
 const collect = (avatar, logo, save) => ({
   name: $('name').value, title: $('title').value.trim(), company: $('company').value.trim(), bio: $('bio').value,
   avatar, photoZoom: +$('zoom').value, photoX: Math.round(pos.x), photoY: Math.round(pos.y), logo, accent: $('useaccent').checked ? $('accent').value : '', font: $('font').value, btnStyle: $('btnstyle').value, tilt: $('tilt').checked,
-  theme: $('theme').value, site: siteBase(), links: getLinks(save)
+  theme: $('theme').value, site: siteBase(), links: getLinks(save), gif: save ? existingGif : curGif()
 });
+let gifFile = null, gifUrl = '', existingGif = '';
 let photo = null, photoUrl = '', timer, existingAvatar = '', editingSlug = '', pos = { x: 50, y: 50 };
 let logoFile = null, logoUrl = '', existingLogo = '', dirty = false, dragRow = null;
 function preview() {
@@ -461,6 +467,21 @@ function curLogo() {
   if (!existingLogo) return '';
   return /^https?:/i.test(existingLogo) ? existingLogo : new URL('../' + existingLogo, location.href).href;
 }
+function curGif() {
+  if (gifUrl) return gifUrl;
+  if (!existingGif) return '';
+  return /^https?:/i.test(existingGif) ? existingGif : new URL('../' + existingGif, location.href).href;
+}
+function showGifRemove() { $('gifremove').hidden = !curGif(); }
+$('gif').onchange = e => {
+  gifFile = e.target.files[0] || null;
+  gifUrl = gifFile ? URL.createObjectURL(gifFile) : '';
+  showGifRemove(); preview();
+};
+$('gifremove').onclick = () => {
+  gifFile = null; gifUrl = ''; existingGif = ''; $('gif').value = '';
+  showGifRemove(); markDirty(); preview();
+};
 function drawBox() {
   const z = +$('zoom').value, b = $('box').style;
   b.left = pos.x * (1 - 1 / z) + '%'; b.top = pos.y * (1 - 1 / z) + '%';
@@ -491,6 +512,7 @@ function updateBar() {
 function newPage() {
   editingSlug = ''; existingAvatar = ''; photo = null; photoUrl = ''; $('photo').value = '';
   existingLogo = ''; logoFile = null; logoUrl = ''; $('logo').value = ''; dirty = false;
+  gifFile = null; gifUrl = ''; existingGif = ''; $('gif').value = ''; showGifRemove();
   $('font').value = 'modern'; $('btnstyle').value = 'solid'; $('useaccent').checked = false; $('tilt').checked = false;
   ['slug', 'name', 'title', 'company', 'bio'].forEach(k => $(k).value = '');
   $('theme').value = 'dark'; pos = { x: 50, y: 50 }; $('zoom').value = 1;
@@ -522,6 +544,7 @@ function fillForm(j, slug, asEdit) {
   });
   if (!list.children.length) addRow();
   existingAvatar = j.avatar || ''; existingLogo = j.logo || '';
+  existingGif = j.gif || ''; showGifRemove();
   pos = { x: j.photoX ?? 50, y: j.photoY ?? 50 };
   $('zoom').value = j.photoZoom || 1;
   editingSlug = asEdit ? slug : ''; updateBar(); refreshAdjuster();
@@ -555,6 +578,16 @@ $('photo').onchange = e => {
   refreshAdjuster();
 };
 function encode(file, maxDim, alpha, png) {
+  // GIFs are uploaded as they are: redrawing on a canvas would keep only the first frame
+  if (!png && file.type === 'image/gif') {
+    return new Promise((ok, bad) => {
+      if (file.size > 5 * 1024 * 1024) return bad(new Error('That GIF is over 5 MB. Please use a smaller one.'));
+      const r = new FileReader();
+      r.onload = () => ok({ b64: r.result.split(',')[1], ext: 'gif' });
+      r.onerror = () => bad(new Error('Could not read that image.'));
+      r.readAsDataURL(file);
+    });
+  }
   return new Promise((ok, bad) => {
     const img = new Image();
     img.onload = () => {
@@ -646,6 +679,12 @@ $('save').onclick = async () => {
       logo = `images/${slug}-logo-${Date.now().toString(36)}.${up.ext}`;
       files.push({ path: logo, b64: up.b64 });
     }
+    let gif = existingGif;
+    if (gifFile) {
+      const up = await encode(gifFile, 1000, false);
+      gif = `images/${slug}-gif-${Date.now().toString(36)}.${up.ext}`;
+      files.push({ path: gif, b64: up.b64 });
+    }
     let pn = 0;
     for (const r of list.children) {
       if (r.dataset.type !== 'pay') continue;
@@ -661,7 +700,7 @@ $('save').onclick = async () => {
         files.push({ path: r._newLg, b64: up.b64 });
       }
     }
-    files.push({ path: `pages/${slug}.json`, text: JSON.stringify(collect(avatar, logo, true), null, 2), sha });
+    files.push({ path: `pages/${slug}.json`, text: JSON.stringify({ ...collect(avatar, logo, true), gif }, null, 2), sha });
     const mode = await commitFiles(owner, repo, files, 'Save page ' + slug);
     for (const r of list.children) {
       if (r.dataset.type !== 'pay') continue;
@@ -670,7 +709,7 @@ $('save').onclick = async () => {
       updatePayRow(r);
     }
     msg.textContent = `Saved! Live in about a minute: ${siteBase()}/p/${slug}/` + (mode === 'many' ? ' (saved as several commits)' : '');
-    editingSlug = slug; existingAvatar = avatar; existingLogo = logo; photo = null; logoFile = null; dirty = false; clearDraft(); updateBar();
+    editingSlug = slug; existingAvatar = avatar; existingLogo = logo; photo = null; logoFile = null; existingGif = gif; gifFile = null; dirty = false; clearDraft(); updateBar();
     toast('Saved! Live in about a minute.', 'ok');
     setTimeout(loadStats, 75000);
   } catch (e) {
@@ -705,7 +744,7 @@ async function deletePage(slug, card) {
     let others = null;
     try { others = (await (await fetch('../pages.json', { cache: 'no-store' })).json()).filter(x => x.slug !== slug); } catch (e) {}
     const used = new Set((others || []).flatMap(x => x.imgs || [x.avatar, x.logo]));
-    [data.avatar, data.logo, ...(data.links || []).flatMap(l => [l && l.qr, l && l.logo])].forEach(p => { if (others && p && /^images\//.test(p) && !p.includes('..') && !used.has(p)) paths.push(p); });
+    [data.avatar, data.logo, data.gif, ...(data.links || []).flatMap(l => [l && l.qr, l && l.logo])].forEach(p => { if (others && p && /^images\//.test(p) && !p.includes('..') && !used.has(p)) paths.push(p); });
 
     let both = true;
     try {
