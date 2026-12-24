@@ -3,7 +3,7 @@
   "title": "",
   "company": "",
   "bio": "Mataas tumalon, malalim bumaon",
-  "avatar": "images/aljames-my14vl1e.webp",
+  "avatar": "images/aljames-my14xfbs.webp",
   "photoZoom": 1.05,
   "photoX": 61,
   "photoY": 56,
@@ -26,5 +26,8 @@
       "qr": "images/aljames-payqr-1-my14vl1r.png"
     }
   ],
-  "gif": "images/aljames-gif-my14vl1g.gif"
+  "gif": "images/aljames-gif-my14xfbu.gif",
+  "gifSize": 42,
+  "gifX": 35,
+  "gifY": 0
 }
