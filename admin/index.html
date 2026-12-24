@@ -163,6 +163,14 @@ input[type=color]{width:64px;height:40px;padding:2px}
         <input id="gif" type="file" accept="image/gif">
         <small>Shown under your last link. Up to 5 MB.</small>
         <button id="gifremove" type="button" hidden>Remove GIF</button>
+        <div id="gifctl" hidden>
+          <label for="gifsize">GIF size</label>
+          <input id="gifsize" type="range" min="30" max="100" value="100">
+          <label for="gifx">GIF left / right (make it smaller first)</label>
+          <input id="gifx" type="range" min="0" max="100" value="50">
+          <label for="gify">GIF up / down</label>
+          <input id="gify" type="range" min="0" max="160" value="20">
+        </div>
 
         <label for="logo">Company logo (optional)</label>
         <input id="logo" type="file" accept="image/*">
@@ -311,7 +319,7 @@ function getLinks(save) {
 const collect = (avatar, logo, save) => ({
   name: $('name').value, title: $('title').value.trim(), company: $('company').value.trim(), bio: $('bio').value,
   avatar, photoZoom: +$('zoom').value, photoX: Math.round(pos.x), photoY: Math.round(pos.y), logo, accent: $('useaccent').checked ? $('accent').value : '', font: $('font').value, btnStyle: $('btnstyle').value, tilt: $('tilt').checked,
-  theme: $('theme').value, site: siteBase(), links: getLinks(save), gif: save ? existingGif : curGif()
+  theme: $('theme').value, site: siteBase(), links: getLinks(save), gif: save ? existingGif : curGif(), gifSize: +$('gifsize').value, gifX: +$('gifx').value, gifY: +$('gify').value
 });
 let gifFile = null, gifUrl = '', existingGif = '';
 let photo = null, photoUrl = '', timer, existingAvatar = '', editingSlug = '', pos = { x: 50, y: 50 };
@@ -472,7 +480,9 @@ function curGif() {
   if (!existingGif) return '';
   return /^https?:/i.test(existingGif) ? existingGif : new URL('../' + existingGif, location.href).href;
 }
-function showGifRemove() { $('gifremove').hidden = !curGif(); }
+function showGifRemove() { $('gifremove').hidden = $('gifctl').hidden = !curGif(); }
+function setGifSliders(j) { $('gifsize').value = j.gifSize ?? 100; $('gifx').value = j.gifX ?? 50; $('gify').value = j.gifY ?? 20; }
+['gifsize', 'gifx', 'gify'].forEach(id => $(id).addEventListener('input', () => { markDirty(); preview(); }));
 $('gif').onchange = e => {
   gifFile = e.target.files[0] || null;
   gifUrl = gifFile ? URL.createObjectURL(gifFile) : '';
@@ -512,7 +522,7 @@ function updateBar() {
 function newPage() {
   editingSlug = ''; existingAvatar = ''; photo = null; photoUrl = ''; $('photo').value = '';
   existingLogo = ''; logoFile = null; logoUrl = ''; $('logo').value = ''; dirty = false;
-  gifFile = null; gifUrl = ''; existingGif = ''; $('gif').value = ''; showGifRemove();
+  gifFile = null; gifUrl = ''; existingGif = ''; $('gif').value = ''; showGifRemove(); setGifSliders({});
   $('font').value = 'modern'; $('btnstyle').value = 'solid'; $('useaccent').checked = false; $('tilt').checked = false;
   ['slug', 'name', 'title', 'company', 'bio'].forEach(k => $(k).value = '');
   $('theme').value = 'dark'; pos = { x: 50, y: 50 }; $('zoom').value = 1;
@@ -544,7 +554,7 @@ function fillForm(j, slug, asEdit) {
   });
   if (!list.children.length) addRow();
   existingAvatar = j.avatar || ''; existingLogo = j.logo || '';
-  existingGif = j.gif || ''; showGifRemove();
+  existingGif = j.gif || ''; showGifRemove(); setGifSliders(j);
   pos = { x: j.photoX ?? 50, y: j.photoY ?? 50 };
   $('zoom').value = j.photoZoom || 1;
   editingSlug = asEdit ? slug : ''; updateBar(); refreshAdjuster();

@@ -161,7 +161,7 @@
       'if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f],title:p.title}).catch(function(){})}',
       'var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()',
       '}).catch(function(){window.open(p.qr,"_blank")})}',
-      'function openPay(i){var p=PAY[i],c=pm.querySelector(".pmc");c.textContent="";c.appendChild(el("h2","",p.title));',
+      'function openPay(i){var p=PAY[i],c=pm.querySelector(".pmc");c.textContent="";c.classList.toggle("flip",!!p.qr);c.appendChild(el("h2","",p.title));',
       'if(p.qr){var im=el("img","qr");im.src=p.qr;im.alt="QR code";c.appendChild(im);c.appendChild(el("div","hint","Scan it in your app, or save it to your phone."));',
       'var s=el("button","pbp","Save QR code");s.onclick=function(){saveQr(p)};c.appendChild(s)}',
       'if(p.name)c.appendChild(el("div","acct",p.name));',
@@ -223,7 +223,7 @@ main{width:100%;max-width:460px;padding:0 20px 48px;text-align:center}
 main.nophoto{padding-top:56px}
 .hero{margin:0 -20px;aspect-ratio:5/6;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
-.gif{display:block;width:100%;height:auto;margin:20px 0 0;border-radius:14px}
+.gif{display:block;height:auto;border-radius:14px}
 .logo{display:block;height:38px;max-width:150px;object-fit:contain;margin:0 auto 10px}
 .info{position:relative;margin-top:-90px;margin-bottom:28px}
 main.nophoto .info{margin-top:0}
@@ -246,6 +246,10 @@ p{opacity:.85;margin:0;text-shadow:0 1px 14px ${t.bg}}
 .motion{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;font:600 13px system-ui,sans-serif}
 .pm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .pm[hidden]{display:none}
+.pm{perspective:1200px}
+.pmc.flip{animation:flip3d .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flip3d{from{opacity:0;transform:rotateY(-180deg) scale(.7)}35%{opacity:1}to{opacity:1;transform:rotateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pmc.flip{animation:none}}
 .pmc{background:${t.card};color:${t.fg};border-radius:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .pmc h2{margin:0 0 12px;font-size:1.15rem}
 .pmc .qr{display:block;width:100%;max-width:280px;margin:0 auto 10px;background:#fff;border-radius:12px;padding:8px}
@@ -263,7 +267,7 @@ p{opacity:.85;margin:0;text-shadow:0 1px 14px ${t.bg}}
 </style></head><body><main class="${p.avatar ? '' : 'nophoto'}">
 ${hero}
 <div class="info">${logo}<h1>${esc(p.name)}</h1>${role}<p>${esc(p.bio)}</p></div>
-${save}${links}${p.gif ? `<img class="gif" src="${esc(imgUrl(p.gif))}" alt="">` : ''}
+${save}${links}${p.gif ? `<img class="gif" src="${esc(imgUrl(p.gif))}" alt="" style="width:${Math.min(100, Math.max(30, num(p.gifSize, 100)))}%;margin:${Math.min(160, Math.max(0, num(p.gifY, 20)))}px 0 0 ${(100-Math.min(100, Math.max(30, num(p.gifSize, 100))))*Math.min(100, Math.max(0, num(p.gifX, 50)))/100}%">` : ''}
 </main><button class="share" type="button" aria-label="Share">${svg('share')}</button><div class="toast" id="toast"></div>${payHtml}${saveJs}${uxJs}${goJs}</body></html>`;
   }
 
