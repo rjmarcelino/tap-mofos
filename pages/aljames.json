@@ -3,10 +3,10 @@
   "title": "",
   "company": "",
   "bio": "Mataas tumalon, malalim bumaon",
-  "avatar": "images/aljames-my06qrlu.webp",
-  "photoZoom": 1,
-  "photoX": 0,
-  "photoY": 0,
+  "avatar": "images/aljames-my14vl1e.webp",
+  "photoZoom": 1.05,
+  "photoX": 61,
+  "photoY": 56,
   "logo": "",
   "accent": "",
   "font": "modern",
@@ -16,9 +16,15 @@
   "site": "https://tap-mofos.tapbros.workers.dev",
   "links": [
     {
-      "label": "Facebook",
+      "label": "FACEBOOK",
       "url": "https://www.facebook.com/aljames.capiral#"
+    },
+    {
+      "type": "pay",
+      "label": "GOTYME QR",
+      "provider": "gotyme",
+      "qr": "images/aljames-payqr-1-my14vl1r.png"
     }
   ],
-  "gif": "images/aljames-gif-my07cx16.gif"
+  "gif": "images/aljames-gif-my14vl1g.gif"
 }
