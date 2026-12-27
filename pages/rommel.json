@@ -1,0 +1,60 @@
+{
+  "name": "Rommel John Christian Marcelino",
+  "title": "Team Lead, Service Delivery",
+  "company": "TTEC",
+  "bio": " ",
+  "avatar": "images/rommel-my5gqxrj.webp",
+  "photoZoom": 1.5,
+  "photoX": 66,
+  "photoY": 47,
+  "logo": "",
+  "accent": "",
+  "font": "modern",
+  "btnStyle": "glass",
+  "tilt": false,
+  "theme": "premium",
+  "site": "https://tap-mofos.tapbros.workers.dev",
+  "links": [
+    {
+      "label": "Tiktok",
+      "url": "https://www.tiktok.com/@thisisdaxxx"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/rjcam031"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/rmmlmrcln/"
+    },
+    {
+      "label": "Call me",
+      "url": "tel:09166828617"
+    },
+    {
+      "type": "pay",
+      "label": "",
+      "provider": "bpi",
+      "name": "Rommel Marcelino",
+      "qr": "images/rommel-payqr-1-my5gqxs8.png"
+    },
+    {
+      "type": "pay",
+      "label": "",
+      "provider": "maribank",
+      "name": "Rommel Marcelino",
+      "qr": "images/rommel-payqr-2-my5gqxsj.png"
+    },
+    {
+      "type": "pay",
+      "label": "",
+      "provider": "gcash",
+      "name": "Rommel Marcelino",
+      "qr": "images/rommel-payqr-3-my5gqxsq.png"
+    }
+  ],
+  "gif": "",
+  "gifSize": 100,
+  "gifX": 50,
+  "gifY": 20
+}
