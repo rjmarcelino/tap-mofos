@@ -152,7 +152,7 @@
     const payJs = [
       'function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}',
       'var pm=document.getElementById("pm");',
-      'function closePay(){pm.hidden=true}',
+      'function closePay(){pm.hidden=true;if(last)last.focus()}',
       'function copy(t,b){var o=b.textContent;var d=function(){b.textContent="Copied!";setTimeout(function(){b.textContent=o},1500)};',
       'if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(d,d)}',
       'else{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();d()}}',
@@ -168,7 +168,9 @@
       'if(p.number){c.appendChild(el("div","num",p.number));var k=el("button","","Copy number");k.onclick=function(){copy(p.number,k)};c.appendChild(k)}',
       'if(p.note)c.appendChild(el("div","hint",p.note));',
       'if(p.url){var a=el("a","pb","Open payment link");a.href=p.url;a.target="_blank";a.rel="noopener";c.appendChild(a)}',
-      'var x=el("button","","Close");x.onclick=closePay;c.appendChild(x);pm.hidden=false}',
+      'var x=el("button","","Close");x.onclick=closePay;c.appendChild(x);last=document.activeElement;pm.hidden=false;x.focus({preventScroll:true})}',
+      'var last;pm.addEventListener("click",function(e){if(e.target===pm)closePay()});',
+      'pm.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var f=pm.querySelectorAll("button,a"),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});',
       'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pay]");if(b)openPay(+b.getAttribute("data-pay"));else if(e.target===pm)closePay()});',
       'document.addEventListener("keydown",function(e){if(e.key==="Escape")closePay()});'
     ].join('');
@@ -208,7 +210,38 @@
     const goJs = opts.preview ? '' : '<script>(function(){var d=document.documentElement,done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){d.classList.add("go")})}'
       + 'if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,3000)}})();<\/script>';
 
-    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+    function premium(html) {
+      const L = (p.links || []).filter(Boolean);
+      const host = u => (String(u).match(/^https?:\/\/(?:www\.|m\.)?([^\/?#]+)/i) || [])[1] || '';
+      const SOC = [['facebook.com', 'Facebook'], ['instagram.com', 'Instagram'], ['tiktok.com', 'TikTok']];
+      const tel = L.find(l => /^tel:/i.test(l.url || ''));
+      const num1 = tel ? tel.url.slice(4) : '';
+      const a = (l, cls, inner, label) => `<a class="${cls}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener"${label ? ` aria-label="${label}"` : ''}>${inner}</a>`;
+      const socials = SOC.map(([h, n]) => { const l = L.find(x => x.type !== 'pay' && host(x.url).toLowerCase() === h); return l ? a(l, 'tile', svg(iconFor(l.url)) + `<span>${n}</span>`) : ''; }).join('');
+      const others = L.filter(l => l.type !== 'pay' && l !== tel && !SOC.some(([h]) => host(l.url).toLowerCase() === h)).map(l => a(l, 'row', esc(l.label) + '<span aria-hidden="true">›</span>')).join('');
+      const pays = (links.match(/<(button|a) [^>]*class="b"[^>]*>(?:<img class="ic"[^>]*>|<span class="ic"[\s\S]*?<\/span>)[\s\S]*?<\/\1>/g) || []).join('').replace(/class="b" style="[^"]*"/g, 'class="tile"');
+      const sec = (t, cls, x) => x ? `<section><h2>${t}</h2><div class="${cls}">${x}</div></section>` : '';
+      const photo = p.avatar ? `<div class="face"><img src="${esc(imgUrl(p.avatar))}" alt="${esc(p.name)}" style="object-position:${num(p.photoX, 50)}% ${num(p.photoY, 50)}%;transform:scale(${Math.min(3, Math.max(1, num(p.photoZoom, 1)))})"></div>` : '';
+      const gif = (html.match(/<img class="gif"[^>]*>/) || [''])[0];
+      const body = `<main class="pro"><header>${photo}<h1>${esc(p.name)}</h1>${role}<div class="loc">${esc(p.location || 'Philippines')}</div><p>${esc(p.bio || 'Connecting with people, sharing knowledge, and creating meaningful experiences.')}</p>${logo}</header>
+<div class="act">${hasContact(p) ? `<a class="save" href="contact.vcf">${svg('contact')}Save My Contact</a>` : ''}<div class="two">${tel ? `<a class="sub" href="${esc(tel.url)}">Call Me<small>${esc(num1)}</small></a>` : ''}<button type="button" class="sub share">Share My Profile</button></div>${tel ? `<button type="button" class="copy" data-copy="${esc(num1)}">Copy phone number</button>` : ''}</div>
+${sec('Connect', 'grid', socials)}${sec('Payment Options', 'grid', pays)}${sec('More', 'list', others)}${gif}<footer>Rommel · Digital Business Card</footer></main>`;
+      const css = `body{background:#0B0F0D!important;color:#fff}main.pro{max-width:440px;margin:0 auto;padding:32px 20px;text-align:center;display:block}
+.pro .face{width:132px;height:132px;margin:0 auto 16px;border-radius:50%;overflow:hidden;border:1px solid #29342D;box-shadow:0 12px 40px #39e75f26}.pro .face img{width:100%;height:100%;object-fit:cover}
+.pro h1{font-size:1.6rem;margin:0 0 6px;color:#fff}.pro .role,.pro .loc,.pro p,.pro h2,.pro footer,.pro small{color:#A1AAA3;opacity:1}.pro .loc{font-size:.85rem;margin-top:4px}.pro p{line-height:1.55}.pro .logo{max-height:36px;margin:8px auto}
+.pro a,.pro button{box-sizing:border-box;min-height:48px;font:inherit;text-decoration:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #29342D;border-radius:14px;background:#171D19;transition:transform .15s,border-color .15s}
+.pro a:active,.pro button:active{transform:scale(.97)}.pro :focus-visible{outline:2px solid #39E75F;outline-offset:2px}.pro svg{width:22px;height:22px;flex:none}
+.pro .save{background:#39E75F;color:#06210d;border:0;font-weight:700}.pro .two{display:flex;gap:10px;margin-top:10px}.pro .two>*{position:static;width:auto;height:auto;flex:1;flex-direction:column;gap:0;padding:8px;border-radius:14px}.pro .copy{width:100%;background:none;border:0;color:#A1AAA3;font-size:.85rem}
+.pro section{margin-top:24px}.pro h2{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;text-align:left;margin:0 0 10px}.pro .grid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.pro .tile{flex-direction:column;padding:14px 6px;font-size:.82rem}.pro .tile .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;margin:0;position:static;object-fit:cover}
+.pro .list{display:grid;gap:8px}.pro .row{justify-content:space-between;padding:0 16px}.pro footer{font-size:.75rem;margin-top:32px}
+.pmc{background:#171D19;color:#fff;border:1px solid #29342D}.pmc .pbp{background:#39E75F;color:#06210d}.pmc button,.pmc .pb{color:#fff;border-color:#29342D}.pmc .pbp{color:#06210d}`;
+      const js = `<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.textContent;function d(m){b.textContent=m;setTimeout(function(){b.textContent=t},1800)}navigator.clipboard?navigator.clipboard.writeText(b.dataset.copy).then(function(){d("Number copied ✓")},function(){d(b.dataset.copy)}):d(b.dataset.copy)})<\/script>`;
+      return html.replace(/<main [\s\S]*<\/main><button class="share"[\s\S]*?<\/button>/, () => body)
+        .replace('</style>', () => css + '</style>').replace('<\/head>', '<meta name="theme-color" content="#0B0F0D"></head>')
+        .replace('</body>', () => js + '</body>').replace(/Save QR code/g, 'Download QR Code');
+    }
+
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="${t.bg}">
 ${jsOn}<title>${title}</title>
@@ -269,6 +302,7 @@ ${hero}
 <div class="info">${logo}<h1>${esc(p.name)}</h1>${role}<p>${esc(p.bio)}</p></div>
 ${save}${links}${p.gif ? `<img class="gif" src="${esc(imgUrl(p.gif))}" alt="" style="width:${Math.min(100, Math.max(30, num(p.gifSize, 100)))}%;margin:${Math.min(160, Math.max(0, num(p.gifY, 20)))}px 0 0 ${(100-Math.min(100, Math.max(30, num(p.gifSize, 100))))*Math.min(100, Math.max(0, num(p.gifX, 50)))/100}%">` : ''}
 </main><button class="share" type="button" aria-label="Share">${svg('share')}</button><div class="toast" id="toast"></div>${payHtml}${saveJs}${uxJs}${goJs}</body></html>`;
+    return p.theme === 'premium' ? premium(html) : html;
   }
 
   const api = { render, vcard, hasContact, iconFor, svg };
