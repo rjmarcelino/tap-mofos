@@ -54,6 +54,10 @@
     }
   ],
   "gif": "",
+  "banner": "images/rommel-banner-my5hd9dd.gif",
+  "bannerX": 43,
+  "bannerY": 50,
+  "bannerZoom": 1.4,
   "gifSize": 100,
   "gifX": 50,
   "gifY": 20
