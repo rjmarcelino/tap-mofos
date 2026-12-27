@@ -246,6 +246,7 @@ body{background:radial-gradient(60% 35% at 15% 8%,#39e75f33,transparent 70%),rad
 @keyframes shine{to{transform:translateX(320%) skewX(-18deg)}}
 @media (prefers-reduced-motion:reduce){.pro .shine::after{display:none}}
 .pro .two{margin-top:20px;align-items:stretch}.pro .two>.sub{position:relative;top:auto;right:auto;margin:0;flex:1 1 0;min-width:0;min-height:58px;z-index:auto}
+.pro .loc{margin-top:12px}.pro .act{margin-top:28px}
 .pmc{background:#171D19;color:#fff;border:1px solid #29342D}.pmc .pbp{background:#39E75F;color:#06210d}.pmc button,.pmc .pb{color:#fff;border-color:#29342D}.pmc .pbp{color:#06210d}`;
       const js = `<script>(function f(){setTimeout(function(){var b=document.querySelectorAll(".pro .tile,.pro .row,.pro .sub,.pro .save"),x=b[Math.floor(Math.random()*b.length)];if(x){x.classList.add("shine");setTimeout(function(){x.classList.remove("shine")},1200)}f()},700+Math.random()*2300)})();<\/script><script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.textContent;function d(m){b.textContent=m;setTimeout(function(){b.textContent=t},1800)}navigator.clipboard?navigator.clipboard.writeText(b.dataset.copy).then(function(){d("Number copied ✓")},function(){d(b.dataset.copy)}):d(b.dataset.copy)})<\/script>`;
       return html.replace(/<main [\s\S]*<\/main><button class="share"[\s\S]*?<\/button>/, () => body)
