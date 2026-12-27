@@ -12,7 +12,7 @@
   "font": "modern",
   "btnStyle": "solid",
   "tilt": false,
-  "theme": "premium",
+  "theme": "",
   "site": "https://tap-mofos.tapbros.workers.dev",
   "links": [
     {
@@ -47,5 +47,9 @@
       "label": "Hit me up on Insta",
       "url": "https://instagram.com/rmmlmrcln"
     }
-  ]
+  ],
+  "gif": "",
+  "gifSize": 100,
+  "gifX": 50,
+  "gifY": 20
 }
