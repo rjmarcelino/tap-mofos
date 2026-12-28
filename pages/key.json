@@ -8,7 +8,7 @@
   "photoX": 64,
   "photoY": 51,
   "logo": "",
-  "accent": "",
+  "accent": "#ff0abe",
   "font": "modern",
   "btnStyle": "solid",
   "tilt": false,
