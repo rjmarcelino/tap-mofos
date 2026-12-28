@@ -1,0 +1,53 @@
+{
+  "name": "Christian Abitona",
+  "title": "Team Lead, Service Delivery",
+  "company": "TTEC",
+  "bio": "",
+  "avatar": "images/christian-my6mswyb.webp",
+  "photoZoom": 1.25,
+  "photoX": 49,
+  "photoY": 40,
+  "logo": "",
+  "accent": "",
+  "font": "modern",
+  "btnStyle": "solid",
+  "tilt": false,
+  "theme": "premium",
+  "site": "https://tap-mofos.tapbros.workers.dev",
+  "links": [
+    {
+      "label": "fb",
+      "url": "https://www.facebook.com/tbsianpot13"
+    },
+    {
+      "label": "IG",
+      "url": "https://www.instagram.com/glaaabii"
+    },
+    {
+      "type": "pay",
+      "label": "",
+      "provider": "maribank",
+      "name": "Christian Abitona",
+      "qr": "images/christian-payqr-1-my6mswz1.png"
+    },
+    {
+      "type": "pay",
+      "label": "",
+      "provider": "bpi",
+      "name": "Christian Abitona",
+      "qr": "images/christian-payqr-2-my6mswza.png"
+    },
+    {
+      "label": "Contact",
+      "url": "tel:09684273135"
+    }
+  ],
+  "gif": "",
+  "banner": "images/christian-banner-my6mswyl.gif",
+  "bannerX": 50,
+  "bannerY": 50,
+  "bannerZoom": 1,
+  "gifSize": 100,
+  "gifX": 50,
+  "gifY": 20
+}
