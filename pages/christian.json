@@ -44,9 +44,9 @@
   ],
   "gif": "",
   "banner": "images/christian-banner-my6mswyl.gif",
-  "bannerX": 50,
-  "bannerY": 50,
-  "bannerZoom": 1,
+  "bannerX": 100,
+  "bannerY": 42,
+  "bannerZoom": 1.05,
   "gifSize": 100,
   "gifX": 50,
   "gifY": 20
