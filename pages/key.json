@@ -1,0 +1,53 @@
+{
+  "name": "Keyleen Christine Cruz",
+  "title": "CSR III",
+  "company": "TTEC",
+  "bio": "\"If it's not for you, it's not for you\"",
+  "avatar": "images/key-my6nqkqb.webp",
+  "photoZoom": 1.2,
+  "photoX": 64,
+  "photoY": 51,
+  "logo": "",
+  "accent": "",
+  "font": "modern",
+  "btnStyle": "solid",
+  "tilt": false,
+  "theme": "premium",
+  "site": "https://tap-mofos.tapbros.workers.dev",
+  "links": [
+    {
+      "label": "fb",
+      "url": "https://www.facebook.com/keyleen.chrstn"
+    },
+    {
+      "label": "Insta",
+      "url": "https://www.instagram.com/kyln22_/"
+    },
+    {
+      "type": "pay",
+      "label": "",
+      "provider": "gcash",
+      "name": "KC Cruz",
+      "qr": "images/key-payqr-1-my6nqkqu.png"
+    },
+    {
+      "type": "pay",
+      "label": "",
+      "provider": "bpi",
+      "name": "KC Cruz",
+      "qr": "images/key-payqr-2-my6nqkr3.png"
+    },
+    {
+      "label": "Call",
+      "url": "tel:09167112598"
+    }
+  ],
+  "gif": "",
+  "banner": "images/key-banner-my6nqkqn.gif",
+  "bannerX": 50,
+  "bannerY": 50,
+  "bannerZoom": 1,
+  "gifSize": 100,
+  "gifX": 50,
+  "gifY": 20
+}
