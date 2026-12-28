@@ -221,11 +221,14 @@
       const others = L.filter(l => l.type !== 'pay' && l !== tel && !SOC.some(([h]) => host(l.url).toLowerCase() === h)).map(l => a(l, 'row', esc(l.label) + '<span aria-hidden="true">›</span>')).join('');
       const pays = (links.match(/<(button|a) [^>]*class="b"[^>]*>(?:<img class="ic"[^>]*>|<span class="ic"[\s\S]*?<\/span>)[\s\S]*?<\/\1>/g) || []).join('').replace(/class="b" style="[^"]*"/g, 'class="tile"');
       const sec = (t, cls, x) => x ? `<section><h2>${t}</h2><div class="${cls}">${x}</div></section>` : '';
-      const photo = p.avatar ? `<div class="face"><img src="${esc(imgUrl(p.avatar))}" alt="${esc(p.name)}" style="object-position:${num(p.photoX, 50)}% ${num(p.photoY, 50)}%;transform:scale(${Math.min(3, Math.max(1, num(p.photoZoom, 1)))})"></div>` : '';
+      const photo = p.avatar ? `<div class="ring"><div class="face"><img src="${esc(imgUrl(p.avatar))}" alt="${esc(p.name)}" style="object-position:${num(p.photoX, 50)}% ${num(p.photoY, 50)}%;transform:scale(${Math.min(3, Math.max(1, num(p.photoZoom, 1)))})"></div></div>` : '';
       const gif = (html.match(/<img class="gif"[^>]*>/) || [''])[0];
       const bx = num(p.bannerX, 50), by = num(p.bannerY, 50);
       const banner = p.banner ? `<div class="banner"><img src="${esc(imgUrl(p.banner))}" alt="" style="object-position:${bx}% ${by}%;transform-origin:${bx}% ${by}%;transform:scale(${Math.min(3, Math.max(1, num(p.bannerZoom, 1)))})"></div>` : '';
-      const body = `<main class="pro${banner ? ' hasbn' : ''}"><header>${banner}${photo}<h1>${esc(p.name)}</h1>${role}<div class="loc">${esc(p.location || 'Philippines')}</div><p>${esc(p.bio || 'Connecting with people, sharing knowledge, and creating meaningful experiences.')}</p>${logo}</header>
+      const bio = String(p.bio || 'Connecting with people, sharing knowledge, and creating meaningful experiences.').trim();
+      const q = bio.match(/^(["“][\s\S]*["”])\s*(?:[-–—]\s*(.+))?$/);
+      const intro = q ? `<p><em>${esc(q[1])}</em>${q[2] ? `<small class="src">${esc(q[2])}</small>` : ''}</p>` : `<p>${esc(bio)}</p>`;
+      const body = `<main class="pro${banner ? ' hasbn' : ''}"><header>${banner}${photo}<h1>${esc(p.name)}</h1>${role}<div class="loc">${esc(p.location || 'Philippines')}</div>${intro}${logo}</header>
 <div class="act">${hasContact(p) ? `<a class="save" href="contact.vcf">${svg('contact')}Save My Contact</a>` : ''}<div class="two">${tel ? `<a class="sub" href="${esc(tel.url)}">Call Me<small>${esc(num1)}</small></a>` : ''}<button type="button" class="sub share">Share My Profile</button></div>${tel ? `<button type="button" class="copy" data-copy="${esc(num1)}">Copy phone number</button>` : ''}</div>
 ${sec('Connect', 'grid', socials)}${sec('Payment Options', 'grid', pays)}${sec('More', 'list', others)}${gif}<footer>Tapbros${opts && opts.slug ? ` | ${esc(opts.slug)}` : ''}</footer></main>`;
       const css = `body{background:#0B0F0D!important;color:#fff}main.pro{max-width:440px;margin:0 auto;padding:32px 20px;text-align:center;display:block}
@@ -247,10 +250,29 @@ body{background:radial-gradient(60% 35% at 15% 8%,#39e75f33,transparent 70%),rad
 @media (prefers-reduced-motion:reduce){.pro .shine::after{display:none}}
 .pro .two{margin-top:20px;align-items:stretch}.pro .two>.sub{position:relative;top:auto;right:auto;margin:0;flex:1 1 0;min-width:0;min-height:58px;z-index:auto}
 .pro .loc{margin-top:12px}.pro .act{margin-top:28px}
+.pro .src{display:block;margin-top:4px;font-size:.78rem}
+.pro .banner{border:0;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);transition:transform .2s}
+.pro .ring{position:relative;z-index:1;width:140px;height:140px;margin:0 auto 16px;border-radius:50%}
+.pro .ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#39E75F,#39e75f1a,#ffffffb3,#39e75f1a,#39E75F);animation:spin 7s linear infinite}
+.pro .ring .face{position:absolute;inset:4px;width:auto;height:auto;margin:0;border:3px solid #0B0F0D}.pro.hasbn .ring{margin-top:-70px}
+@keyframes spin{to{transform:rotate(360deg)}}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(35% 25% at 30% 30%,#39e75f1f,transparent 70%),radial-gradient(35% 25% at 70% 70%,#2bb8a51f,transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(12%,8%)}}
+.pro header>*,.pro .act,.pro section,.pro footer{animation:up .6s ease backwards}
+.pro header>:nth-child(2){animation-delay:.08s}.pro header>:nth-child(3){animation-delay:.14s}.pro header>:nth-child(n+4){animation-delay:.2s}.pro .act{animation-delay:.28s}.pro section{animation-delay:.36s}.pro footer{animation-delay:.44s}
+@keyframes up{from{opacity:0;translate:0 14px}}
+.pro a[href*="facebook.com"]:active{background:#1877F2}.pro a[href*="instagram.com"]:active{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.pro a[href*="tiktok.com"]:active{background:#000;box-shadow:-2px 0 #25F4EE,2px 0 #FE2C55}
+@media (prefers-reduced-motion:reduce){body::before,.pro .ring::before,.pro header>*,.pro .act,.pro section,.pro footer{animation:none}}
 .pmc{background:#171D19;color:#fff;border:1px solid #29342D}.pmc .pbp{background:#39E75F;color:#06210d}.pmc button,.pmc .pb{color:#fff;border-color:#29342D}.pmc .pbp{color:#06210d}`;
-      const js = `<script>(function f(){setTimeout(function(){var b=document.querySelectorAll(".pro .tile,.pro .row,.pro .sub,.pro .save"),x=b[Math.floor(Math.random()*b.length)];if(x){x.classList.add("shine");setTimeout(function(){x.classList.remove("shine")},1200)}f()},700+Math.random()*2300)})();<\/script><script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.textContent;function d(m){b.textContent=m;setTimeout(function(){b.textContent=t},1800)}navigator.clipboard?navigator.clipboard.writeText(b.dataset.copy).then(function(){d("Number copied ✓")},function(){d(b.dataset.copy)}):d(b.dataset.copy)})<\/script>`;
+      const js = `<script>(function(){var b=document.querySelector(".pro .banner");if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return;function off(){b.style.transform=""}b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform="perspective(600px) rotateY("+x*8+"deg) rotateX("+-y*8+"deg)"});["pointerleave","pointerup","pointercancel"].forEach(function(n){b.addEventListener(n,off)})})();<\/script><script>(function f(){setTimeout(function(){var b=document.querySelectorAll(".pro .tile,.pro .row,.pro .sub,.pro .save"),x=b[Math.floor(Math.random()*b.length)];if(x){x.classList.add("shine");setTimeout(function(){x.classList.remove("shine")},1200)}f()},700+Math.random()*2300)})();<\/script><script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.textContent;function d(m){b.textContent=m;setTimeout(function(){b.textContent=t},1800)}navigator.clipboard?navigator.clipboard.writeText(b.dataset.copy).then(function(){d("Number copied ✓")},function(){d(b.dataset.copy)}):d(b.dataset.copy)})<\/script>`;
+      function tint(c) {
+        const h = /^#[0-9a-f]{6}$/i.test(p.accent || '') ? p.accent : '';
+        if (!h) return c;
+        const n = parseInt(h.slice(1), 16), light = .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255) > 140;
+        return c.replace(/#39e75f/gi, h).replace('#6cf589e6', h + 'e6').replace(/#06210d/g, light ? '#111' : '#fff');
+      }
       return html.replace(/<main [\s\S]*<\/main><button class="share"[\s\S]*?<\/button>/, () => body)
-        .replace('</style>', () => css + '</style>').replace('<\/head>', '<meta name="theme-color" content="#0B0F0D"></head>')
+        .replace('</style>', () => tint(css) + '</style>').replace('<\/head>', '<meta name="theme-color" content="#0B0F0D"></head>')
         .replace('</body>', () => js + '</body>').replace(/Save QR code/g, 'Download QR Code');
     }
 
