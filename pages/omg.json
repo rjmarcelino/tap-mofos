@@ -1,0 +1,39 @@
+{
+  "name": "Luigi Bandelaria Reyes",
+  "title": "Operations Manager",
+  "company": "TTEC",
+  "bio": "“When the time is right, I, The Lord, will make it happen.” -Isaiah 60:22",
+  "avatar": "images/omg-my6lmqjj.webp",
+  "photoZoom": 3,
+  "photoX": 53,
+  "photoY": 56,
+  "logo": "",
+  "accent": "",
+  "font": "modern",
+  "btnStyle": "solid",
+  "tilt": false,
+  "theme": "premium",
+  "site": "https://tap-mofos.tapbros.workers.dev",
+  "links": [
+    {
+      "label": "Fb",
+      "url": "https://www.facebook.com/eLJei03"
+    },
+    {
+      "label": "Contact me",
+      "url": "tel:09979087783"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/yuwijie/"
+    }
+  ],
+  "gif": "",
+  "banner": "images/omg-banner-my6lmqjp.gif",
+  "bannerX": 50,
+  "bannerY": 50,
+  "bannerZoom": 1,
+  "gifSize": 100,
+  "gifX": 50,
+  "gifY": 20
+}
